@@ -12,6 +12,11 @@ apply to other models that expose the same OSD structure.
 
 ## Tweak 1 — Put the camera name directly **below** the timestamp (both top‑right)
 
+![The camera name (here a live weather line) rendered directly under the timestamp, both top-right](docs/example-name-under-clock.png)
+
+*Result: the clock on top, with a live status/weather line (updated via cmd 45) stacked
+directly beneath it — a layout the stock UI can't produce.*
+
 ### The problem
 
 Reolink's app/web UI only offers **six fixed OSD positions** (Upper Left, Top Center,
