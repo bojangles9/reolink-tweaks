@@ -116,6 +116,54 @@ With all three native text slots positioned freely you effectively get a top‑r
 e.g. the **clock** on top and a **live weather/status line** (updated via cmd 45) directly
 beneath it — something the stock UI can't do.
 
+### Setting the name text programmatically
+
+The "camera name" is a free‑text OSD field — set it to anything (a weather line, a status
+string, a counter) and it renders on the video. Two ways:
+
+- **Name at a stock position** → plain **HTTP API** `SetOsd`. The camera rejects a partial
+  object (`rspCode -4`), so do a **read‑modify‑write**: `GetOsd` → change
+  `osdChannel.name` → `SetOsd`. Runnable example: [`examples/set_name.py`](examples/set_name.py).
+- **Name at a custom position** (Tweak 1) → you **must** use **Baichuan cmd 45**. An HTTP
+  `SetOsd` resends the full object and snaps the name back to a preset, so any text updater
+  (e.g. a 5‑minute weather cron) has to keep using cmd 45 with your `topLeftX`/`topLeftY`.
+  See [`examples/set_osd_position.py`](examples/set_osd_position.py).
+
+Keep it ≤ 31 characters. Over HTTP the accepted character set is limited (letters, digits,
+space, `- ( ) +`); cmd 45 may accept more.
+
+---
+
+## Tweak 2 — Root shell ("telnet") via custom firmware
+
+Full write‑up: **[docs/root-shell-telnet.md](docs/root-shell-telnet.md)**.
+
+Short version: this BusyBox has **no `telnetd` applet** (it's compiled out, despite the
+symlink), but it **does have `inetd`**, which can serve `/bin/sh` over TCP. Stock
+`start_app` already calls `/mnt/app/vg_boot.sh` — a file that doesn't exist in stock — so
+**adding** a boot hook to the app partition gives you a root shell at boot. The doc covers the
+`.pak` repack and checksum, the version‑skip gotcha, the `inetd` shell, an on‑camera HTTP log
+for debugging, a boot‑counter fallback, and offline `nandsim` verification.
+
+> ⚠️ Modifies firmware; real brick risk; your own hardware only. No firmware is distributed
+> here — build from your own `.pak`.
+
+---
+
+## Prior art / references
+
+- The three **cardinal** OSD values (`1` = near edge, `65536` = far edge, `65537` = centre)
+  were previously noted — measured on an E1 Zoom — in
+  [tombueng/leolink#9](https://github.com/tombueng/leolink/issues/9) (Oct 2026).
+  This repo adds the **general decoding** (the values pack two 16‑bit numbers and the position
+  is the fraction `hi/(hi+lo)`), which is what enables **arbitrary** placement such as stacking
+  the name under the clock.
+- [`reolink_aio`](https://github.com/starkillerOG/reolink_aio) — Baichuan protocol support
+  (what you'd use to send cmd 45).
+- Earlier Reolink rooting (different/older SoCs):
+  [hn/reolink-camera](https://github.com/hn/reolink-camera),
+  [thirtythreeforty](https://thirtythreeforty.net/posts/2020/05/hacking-reolink-cameras-for-fun-and-profit).
+
 ---
 
 ## License
