@@ -1,0 +1,9 @@
+# secrets / local config — never commit real credentials
+*.secret
+.env
+secrets/
+
+# python
+__pycache__/
+*.pyc
+.venv/
