@@ -2,6 +2,8 @@
 
 Reverse-engineered tweaks for Reolink PTZ cameras, written up so they can be reproduced.
 
+📋 **Research status & open items:** [docs/STATUS.md](docs/STATUS.md)
+
 Tested on an **RLC-823S2** (8 MP PTZ), firmware `v3.1.0.7596` / `v3.1.0.7683`, but the
 OSD technique below is generic to Reolink's Baichuan ("native") protocol and should
 apply to other models that expose the same OSD structure.
